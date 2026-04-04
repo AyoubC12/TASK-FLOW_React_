@@ -1,21 +1,33 @@
-import { useState, type FormEvent } from 'react';
+import { useState, useEffect, type FormEvent } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from './useAuth';
 import type { User } from './authReducer';
+import api from '../../api/axios';
 import styles from './Login.module.css';
 
 export default function Login() {
+  const navigate = useNavigate();
+  const location = useLocation();
   const { state, dispatch } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+
+  const from =
+    (location.state as { from?: string } | null)?.from ?? '/dashboard';
+
+  useEffect(() => {
+    if (state.user) {
+      navigate(from, { replace: true });
+    }
+  }, [state.user, navigate, from]);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     dispatch({ type: 'LOGIN_START' });
     try {
-      const res = await fetch(
-        `http://localhost:4000/users?email=${encodeURIComponent(email)}`,
-      );
-      const users = await res.json();
+      const { data: users } = await api.get<
+        Array<User & { password: string }>
+      >(`/users?email=${encodeURIComponent(email)}`);
       if (users.length === 0 || users[0].password !== password) {
         dispatch({
           type: 'LOGIN_FAILURE',
@@ -23,7 +35,7 @@ export default function Login() {
         });
         return;
       }
-      const row = users[0] as User & { password: string };
+      const row = users[0];
       const user: User = {
         id: row.id,
         email: row.email,
@@ -31,10 +43,7 @@ export default function Login() {
       };
       dispatch({ type: 'LOGIN_SUCCESS', payload: user });
     } catch {
-      dispatch({
-        type: 'LOGIN_FAILURE',
-        payload: 'Erreur de connexion au serveur',
-      });
+      dispatch({ type: 'LOGIN_FAILURE', payload: 'Erreur serveur' });
     }
   }
 

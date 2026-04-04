@@ -1,3 +1,6 @@
+import { NavLink } from 'react-router-dom';
+import styles from './Sidebar.module.css';
+
 type Project = { id: string; name: string; color: string };
 
 type SidebarProps = {
@@ -17,40 +20,20 @@ export default function Sidebar({ projects, isOpen }: SidebarProps) {
         background: '#fafafa',
       }}
     >
-      <nav style={{ padding: '1rem', width: 260 }}>
-        <h2
-          style={{
-            margin: '0 0 0.75rem',
-            fontSize: '0.75rem',
-            textTransform: 'uppercase',
-            letterSpacing: '0.06em',
-            color: '#888',
-          }}
-        >
-          Projets
-        </h2>
-        <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+      <nav className={styles.nav}>
+        <h2 className={styles.sectionTitle}>Projets</h2>
+        <ul className={styles.list}>
           {projects.map((p) => (
-            <li
-              key={p.id}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.5rem',
-                padding: '0.5rem 0',
-                fontSize: '0.95rem',
-              }}
-            >
-              <span
-                style={{
-                  width: 10,
-                  height: 10,
-                  borderRadius: '50%',
-                  background: p.color,
-                  flexShrink: 0,
-                }}
-              />
-              {p.name}
+            <li key={p.id}>
+              <NavLink
+                to={`/projects/${p.id}`}
+                className={({ isActive }) =>
+                  `${styles.item} ${isActive ? styles.active : ''}`
+                }
+              >
+                <span className={styles.dot} style={{ background: p.color }} />
+                {p.name}
+              </NavLink>
             </li>
           ))}
         </ul>

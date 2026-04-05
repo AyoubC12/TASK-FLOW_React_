@@ -3,7 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { Box, Card, CardContent, TextField, Button, Typography, Alert } from '@mui/material';
 import { useAuth } from './useAuth';
 import type { User } from './authReducer';
-import api from '../../api/axios';
+import api from '../../api/axios.ts';
 
 export default function LoginMUI() {
   const navigate = useNavigate();

@@ -41,7 +41,14 @@ export default function Header({
       <h1 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 600 }}>
         {title}
       </h1>
-      <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: '1rem' }}>
+      <div
+        style={{
+          marginLeft: 'auto',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '1rem',
+        }}
+      >
         {userName && (
           <span style={{ fontSize: '0.9rem', opacity: 0.95 }}>{userName}</span>
         )}

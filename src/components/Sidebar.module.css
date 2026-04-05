@@ -17,15 +17,51 @@
   padding: 0;
 }
 
+.row {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-bottom: 0.15rem;
+}
+
 .item {
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  flex: 1;
+  min-width: 0;
   padding: 0.5rem 0.75rem;
   border-radius: 8px;
   text-decoration: none;
   color: #333;
   font-size: 0.95rem;
+}
+
+.linkText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 0.15rem;
+}
+
+.iconBtn {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 0.2rem 0.35rem;
+  font-size: 1rem;
+  line-height: 1;
+  color: #555;
+  border-radius: 4px;
+}
+
+.iconBtn:hover {
+  background: #e0e0e0;
 }
 
 .item:hover {

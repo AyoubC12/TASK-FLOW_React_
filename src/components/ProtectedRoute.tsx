@@ -8,10 +8,11 @@ export default function ProtectedRoute({
 }) {
   const { state } = useAuth();
   const location = useLocation();
+
   if (!state.user) {
     return (
-      <Navigate to="/login" replace state={{ from: location.pathname }} />
+      <Navigate to="/login" state={{ from: location.pathname }} replace />
     );
   }
-  return children;
+  return <>{children}</>;
 }

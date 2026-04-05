@@ -6,9 +6,18 @@ type Project = { id: string; name: string; color: string };
 type SidebarProps = {
   projects: Project[];
   isOpen: boolean;
+  onRename?: (project: Project) => void;
+  onDelete?: (id: string) => void;
 };
 
-export default function Sidebar({ projects, isOpen }: SidebarProps) {
+export default function Sidebar({
+  projects,
+  isOpen,
+  onRename,
+  onDelete,
+}: SidebarProps) {
+  const showActions = Boolean(onRename || onDelete);
+
   return (
     <aside
       style={{
@@ -24,7 +33,7 @@ export default function Sidebar({ projects, isOpen }: SidebarProps) {
         <h2 className={styles.sectionTitle}>Projets</h2>
         <ul className={styles.list}>
           {projects.map((p) => (
-            <li key={p.id}>
+            <li key={p.id} className={styles.row}>
               <NavLink
                 to={`/projects/${p.id}`}
                 className={({ isActive }) =>
@@ -32,8 +41,38 @@ export default function Sidebar({ projects, isOpen }: SidebarProps) {
                 }
               >
                 <span className={styles.dot} style={{ background: p.color }} />
-                {p.name}
+                <span className={styles.linkText}>{p.name}</span>
               </NavLink>
+              {showActions ? (
+                <span className={styles.actions}>
+                  {onRename ? (
+                    <button
+                      type="button"
+                      className={styles.iconBtn}
+                      aria-label="Renommer"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onRename(p);
+                      }}
+                    >
+                      ✎
+                    </button>
+                  ) : null}
+                  {onDelete ? (
+                    <button
+                      type="button"
+                      className={styles.iconBtn}
+                      aria-label="Supprimer"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onDelete(p.id);
+                      }}
+                    >
+                      ×
+                    </button>
+                  ) : null}
+                </span>
+              ) : null}
             </li>
           ))}
         </ul>

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../features/auth/useAuth';
-import api from '../api/axios';
+import api from '../api/axios.ts';
 import Header from '../components/Header';
 import styles from './ProjectDetails.module.css';
 

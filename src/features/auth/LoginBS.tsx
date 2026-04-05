@@ -3,7 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { Container, Card, Form, Button, Alert } from 'react-bootstrap';
 import { useAuth } from './useAuth';
 import type { User } from './authReducer';
-import api from '../../api/axios';
+import api from '../../api/axios.ts';
 
 export default function LoginBS() {
   const navigate = useNavigate();

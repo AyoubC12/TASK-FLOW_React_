@@ -2,7 +2,7 @@ import { useState, useEffect, type FormEvent } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from './useAuth';
 import type { User } from './authReducer';
-import api from '../../api/axios';
+import api from '../../api/axios.ts';
 import styles from './Login.module.css';
 
 export default function Login() {

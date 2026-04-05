@@ -1,10 +1,12 @@
+import { memo } from 'react';
+
 type Column = { id: string; title: string; tasks: string[] };
 
 type MainContentProps = {
   columns: Column[];
 };
 
-export default function MainContent({ columns }: MainContentProps) {
+function MainContent({ columns }: MainContentProps) {
   return (
     <main
       style={{
@@ -60,3 +62,5 @@ export default function MainContent({ columns }: MainContentProps) {
     </main>
   );
 }
+
+export default memo(MainContent);

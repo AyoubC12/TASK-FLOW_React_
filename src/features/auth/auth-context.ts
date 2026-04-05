@@ -1,9 +1,12 @@
 import { createContext, type Dispatch } from 'react';
-import type { AuthState, AuthAction } from './authReducer';
+import type { AuthState } from './authSlice';
+import type { AuthAction } from './authReducer';
 
-export interface AuthContextType {
+export interface AuthContextValue {
   state: AuthState;
   dispatch: Dispatch<AuthAction>;
 }
 
-export const AuthContext = createContext<AuthContextType | undefined>(undefined);
+export const AuthContext = createContext<AuthContextValue | undefined>(
+  undefined,
+);

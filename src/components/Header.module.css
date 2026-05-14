@@ -1,0 +1,51 @@
+.header {
+ display: flex;
+ justify-content: space-between;
+ align-items: center;
+ height: 56px;
+ padding: 0 20px;
+ background: #1B8C3E;
+ color: white;
+}
+
+.left {
+ display: flex;
+ align-items: center;
+ gap: 10px;
+}
+
+.menuBtn {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+  padding: 0.5rem;
+  border-radius: 4px;
+  transition: background-color 0.2s;
+}
+
+.menuBtn:hover {
+  background: #f8f9fa;
+}
+
+.logo {
+  margin: 0;
+  font-size: 1.5rem;
+  color: #495057;
+}
+
+.avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #007bff;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+}
+.right {
+ display: flex;
+ gap: 10px;
+}

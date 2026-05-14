@@ -1,3 +1,5 @@
+import { serverOrigin } from "@/lib/server-origin";
+
 interface Project {
   id: string;
   name: string;
@@ -10,8 +12,8 @@ interface Props {
 
 export default async function ProjectPage({ params }: Props) {
   const { id } = await params;
-
-  const res = await fetch(`http://localhost:4000/projects/${id}`, {
+  const origin = await serverOrigin();
+  const res = await fetch(`${origin}/api/projects/${id}`, {
     cache: "no-store",
   });
 

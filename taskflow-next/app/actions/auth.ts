@@ -1,76 +1,59 @@
-"use server";
+'use server'
 
-import fs from "fs";
-import path from "path";
-import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
+import fs from 'fs'
+import path from 'path'
+import { cookies } from 'next/headers'
+import { redirect } from 'next/navigation'
 
-function getDbPath(): string {
-  const candidates = [
-    path.join(process.cwd(), "db.json"),
-    path.join(process.cwd(), "taskflow-next", "db.json"),
-  ];
-  for (const p of candidates) {
-    if (fs.existsSync(p)) return p;
-  }
-  return candidates[0];
-}
+const DB_PATH = path.join(process.cwd(), 'db.json')
 
-export type LoginState =
-  | { error: string }
-  | { success: true }
-  | null;
+type UserRow = { email: string; password: string; name: string }
 
 export async function login(
-  _prevState: LoginState,
+  _prevState: { error?: string } | null,
   formData: FormData,
-): Promise<LoginState> {
-  const email = String(formData.get("email") ?? "").trim().toLowerCase();
-  const password = String(formData.get("password") ?? "");
+) {
+  const email = String(formData.get('email') ?? '').trim()
+  const password = String(formData.get('password') ?? '')
 
-  if (!email || !password) {
-    return { error: "Email et mot de passe requis" };
-  }
-
-  let data: { users: { email: string; password: string; name: string }[] };
+  let users: UserRow[] = []
   try {
-    const raw = fs.readFileSync(getDbPath(), "utf-8");
-    data = JSON.parse(raw);
+    const data = JSON.parse(fs.readFileSync(DB_PATH, 'utf-8')) as {
+      users?: UserRow[]
+    }
+    users = data.users ?? []
   } catch {
-    return { error: "Impossible de lire la base utilisateurs" };
+    return { error: 'Impossible de lire la base utilisateurs' }
   }
 
-  const user = data.users?.find(
-    (u) => u.email.trim().toLowerCase() === email,
-  );
+  const user = users.find(
+    (u) => u.email.trim().toLowerCase() === email.toLowerCase(),
+  )
   if (!user || user.password !== password) {
-    return { error: "Email ou mot de passe incorrect" };
+    return { error: 'Email ou mot de passe incorrect' }
   }
 
-  const cookieStore = await cookies();
+  const cookieStore = await cookies()
   cookieStore.set(
-    "session",
+    'session',
     JSON.stringify({
       email: user.email,
       name: user.name,
-      role: "user",
+      role: 'admin',
     }),
     {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
+      secure: false,
       maxAge: 3600,
-      path: "/",
+      path: '/',
     },
-  );
+  )
 
-  // Ne pas utiliser redirect() ici : avec useActionState, la redirection
-  // est souvent ignorée et le cookie peut ne pas être pris en compte.
-  return { success: true };
+  redirect('/dashboard')
 }
 
 export async function logoutAction() {
-  const cookieStore = await cookies();
-  cookieStore.delete("session");
-  redirect("/login");
+  const cookieStore = await cookies()
+  cookieStore.delete('session')
+  redirect('/login')
 }

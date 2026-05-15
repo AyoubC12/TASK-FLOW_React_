@@ -1,49 +1,90 @@
-"use client";
+'use client'
 
-import { useActionState } from "react";
-import { login } from "../actions/auth";
+import { useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { unwrapJsonServerList } from '@/lib/jsonServer'
+
+interface UserRow {
+  id: string
+  email: string
+  password: string
+  name: string
+}
 
 export default function LoginPage() {
-  const [state, formAction, pending] = useActionState(login, null);
+  const router = useRouter()
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState('')
+  const [loading, setLoading] = useState(false)
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault()
+    setLoading(true)
+    setError('')
+    try {
+      const q = encodeURIComponent(email.trim())
+      const res = await fetch(`http://localhost:4000/users?email=${q}`)
+      if (!res.ok) {
+        setError('Erreur serveur')
+        return
+      }
+      const users = unwrapJsonServerList<UserRow>(await res.json())
+      const row = users.find(
+        (u) => u.email.trim().toLowerCase() === email.trim().toLowerCase(),
+      )
+      if (!row || row.password !== password) {
+        setError('Email ou mot de passe incorrect')
+        return
+      }
+      router.push('/dashboard')
+    } catch {
+      setError('Erreur serveur')
+    } finally {
+      setLoading(false)
+    }
+  }
 
   return (
-    <div style={{ padding: "2rem", maxWidth: 400, margin: "0 auto" }}>
-      <h1 style={{ color: "#1B8C3E" }}>TaskFlow</h1>
+    <div style={{ padding: '2rem', maxWidth: 400, margin: '0 auto' }}>
+      <h1 style={{ color: '#1B8C3E' }}>TaskFlow</h1>
       <p>Connectez-vous pour continuer</p>
-      {state?.error && <p style={{ color: "red" }}>{state.error}</p>}
+      {error && <p style={{ color: 'red' }}>{error}</p>}
       <form
-        action={formAction}
-        style={{ display: "flex", flexDirection: "column", gap: 12 }}
+        onSubmit={handleSubmit}
+        style={{ display: 'flex', flexDirection: 'column', gap: 12 }}
       >
         <input
-          name="email"
           type="email"
           placeholder="Email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
           required
-          style={{ padding: 8, borderRadius: 4, border: "1px solid #ccc" }}
+          style={{ padding: 8, borderRadius: 4, border: '1px solid #ccc' }}
         />
         <input
-          name="password"
           type="password"
           placeholder="Mot de passe"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
           required
-          style={{ padding: 8, borderRadius: 4, border: "1px solid #ccc" }}
+          style={{ padding: 8, borderRadius: 4, border: '1px solid #ccc' }}
         />
         <button
           type="submit"
-          disabled={pending}
+          disabled={loading}
           style={{
             padding: 10,
-            background: "#1B8C3E",
-            color: "white",
-            border: "none",
+            background: '#1B8C3E',
+            color: 'white',
+            border: 'none',
             borderRadius: 4,
-            cursor: "pointer",
+            cursor: loading ? 'wait' : 'pointer',
           }}
         >
-          {pending ? "Connexion..." : "Se connecter"}
+          {loading ? 'Connexion...' : 'Se connecter'}
         </button>
       </form>
     </div>
-  );
+  )
 }

@@ -5,22 +5,44 @@ import path from "path";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
-const DB_PATH = path.join(process.cwd(), "db.json");
+function getDbPath(): string {
+  const candidates = [
+    path.join(process.cwd(), "db.json"),
+    path.join(process.cwd(), "taskflow-next", "db.json"),
+  ];
+  for (const p of candidates) {
+    if (fs.existsSync(p)) return p;
+  }
+  return candidates[0];
+}
 
-export type LoginState = { error: string } | null;
+export type LoginState =
+  | { error: string }
+  | { success: true }
+  | null;
 
 export async function login(
   _prevState: LoginState,
   formData: FormData,
 ): Promise<LoginState> {
-  const email = formData.get("email") as string;
-  const password = formData.get("password") as string;
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const password = String(formData.get("password") ?? "");
 
-  const raw = fs.readFileSync(DB_PATH, "utf-8");
-  const data = JSON.parse(raw) as {
-    users: { email: string; password: string; name: string }[];
-  };
-  const user = data.users?.find((u) => u.email === email);
+  if (!email || !password) {
+    return { error: "Email et mot de passe requis" };
+  }
+
+  let data: { users: { email: string; password: string; name: string }[] };
+  try {
+    const raw = fs.readFileSync(getDbPath(), "utf-8");
+    data = JSON.parse(raw);
+  } catch {
+    return { error: "Impossible de lire la base utilisateurs" };
+  }
+
+  const user = data.users?.find(
+    (u) => u.email.trim().toLowerCase() === email,
+  );
   if (!user || user.password !== password) {
     return { error: "Email ou mot de passe incorrect" };
   }
@@ -36,11 +58,15 @@ export async function login(
     {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
       maxAge: 3600,
       path: "/",
     },
   );
-  redirect("/dashboard");
+
+  // Ne pas utiliser redirect() ici : avec useActionState, la redirection
+  // est souvent ignorée et le cookie peut ne pas être pris en compte.
+  return { success: true };
 }
 
 export async function logoutAction() {
